@@ -501,6 +501,10 @@ html,body{background:linear-gradient(var(--mint),var(--mint)) top/100% 120px no-
 .hero .wrap{padding-block:14px 44px!important}
 .hrow{position:absolute;top:8px;right:max(16px,env(safe-area-inset-right,0px));margin:0!important;z-index:3}
 .hero .eyebrow{padding-right:56px}
+
+/* แถบบางๆ ติดขอบบนสุด ให้ Safari ใช้สีเขียวทาแถบสถานะ */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:4px;background:var(--mint);z-index:300;pointer-events:none}
+@media print{body::before{display:none}}
 </style>
 
 <header id="top"></header>
