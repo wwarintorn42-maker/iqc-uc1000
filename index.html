@@ -508,6 +508,9 @@ html,body{background:linear-gradient(var(--mint),var(--mint)) top/100% 120px no-
 /* สีแถบสถานะ Safari: ให้ html เป็นสีเขียว (Safari ดึงสีจากพื้นหลังบนสุด) ส่วน body เป็นสีครีมเต็มจอ */
 html{background-color:var(--mint)!important}
 body{background-color:var(--bg)!important;min-height:100vh;min-height:100dvh}
+
+.gear,.gear.logo{border-radius:16px!important;width:46px;height:46px}
+.gear.logo{cursor:default;pointer-events:none}
 </style>
 
 <header id="top"></header>
@@ -667,7 +670,7 @@ function paintTop(){
   const s=stat(),l=lvOf(),t=$('top');
   if(state.step===0){
     t.className='hero';
-    t.innerHTML='<div class="wrap"><div class="hrow"><button type="button" class="gear" id="open-settings" aria-label="ตั้งค่า">'+ic('cog')+'</button></div>'+
+    t.innerHTML='<div class="wrap"><div class="hrow"><div class="gear logo" aria-hidden="true"><svg viewBox="0 20 400 440" width="32" height="32" aria-hidden="true"><path d="M138 188 L374 188 L350 428 Q348 440 336 440 L176 440 Q164 440 162 428 Z" fill="#fff"/><path d="M140 282 L372 282 L350 428 Q348 440 336 440 L176 440 Q164 440 162 428 Z" fill="#F7BC48"/><g transform="rotate(8 330 250)"><rect x="312" y="70" width="40" height="330" rx="8" fill="#fff" stroke="#17191C" stroke-width="14"/></g><path d="M138 188 L374 188 L350 428 Q348 440 336 440 L176 440 Q164 440 162 428 Z" fill="none" stroke="#17191C" stroke-width="26" stroke-linejoin="round"/><g transform="translate(-92 -40) rotate(-10 256 150)"><rect x="118" y="104" width="276" height="74" rx="22" fill="#68CBF4" stroke="#17191C" stroke-width="26"/></g></svg></div><button type="button" class="gear" id="open-settings" aria-label="ตั้งค่า">'+ic('cog')+'</button></div>'+
       '<p class="eyebrow">โรงพยาบาลระยอง'+(state.branch?' · สาขา'+state.branch:'')+'</p><h1>IQC เครื่องตรวจวิเคราะห์ตะกอนปัสสาวะ</h1><p class="hsub">ยี่ห้อ Sysmex รุ่น UC-1000</p></div>';
     return;
   }
