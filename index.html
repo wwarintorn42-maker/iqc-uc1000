@@ -631,10 +631,17 @@ html{background-color:var(--heroG)!important}
 body{box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax)!important}
 .dock,.sh-dock{box-shadow:0 2px 0 100vmax var(--bg),0 0 0 100vmax var(--nink)!important;clip-path:inset(0 -100vmax)!important}
 @media print{body,.dock,.sh-dock{box-shadow:none!important;clip-path:none!important}}
+
+/* ===== หน้าต่างรหัสผ่าน: เส้นกรอบต่อเนื่อง ไม่ซ้อน/ไม่เรียวที่มุม ===== */
+.gbox{border:0!important}
+.gh{border:var(--nline)!important;border-bottom:0!important;border-radius:24px 24px 0 0!important}
+.gb{border:var(--nline)!important;border-radius:28px 28px 24px 24px!important}
+.gh{height:164px!important}
+.gb{margin-top:-32px!important}
 </style>
 
 <header id="top"></header>
-<main class="wrap"><div id="view"></div><p class="foot">พัฒนาและดูแลระบบโดย ทนพ.วรินทร แสงหิรัญรัตนา</p></main>
+<main class="wrap"><div id="view"></div></main>
 <nav class="dock"><div class="dsum" id="dsum" hidden></div><div class="in" id="dockin">
   <button type="button" class="btn back" id="back" aria-label="ย้อนกลับ"></button>
   <button type="button" class="btn pri" id="next"></button>
