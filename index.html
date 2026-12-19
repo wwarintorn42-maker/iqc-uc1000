@@ -638,6 +638,17 @@ body{box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax)!im
 .gb{border:var(--nline)!important;border-radius:28px 28px 24px 24px!important}
 .gh{height:164px!important}
 .gb{margin-top:-32px!important}
+
+/* ===== หน้าต่างรหัสผ่านแบบแผงเลื่อนขึ้นจากล่าง ===== */
+.gate{align-items:flex-end!important;justify-content:center!important;padding:0!important}
+.gsh{width:100%;max-width:640px;background:var(--card);border:var(--nline);border-bottom:0;border-radius:28px 28px 0 0;padding:26px max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));text-align:left;animation:gslide .28s cubic-bezier(.2,.9,.3,1)}
+.gsh h2{margin:0 0 18px;font-size:22px;font-family:var(--fh);color:var(--on)}
+.gsh .gpw{margin-top:0}
+.gsh .gmsg{min-height:18px;margin:8px 4px 0;text-align:left}
+.gsh .gbtns{display:flex!important;flex-direction:column;gap:12px;margin-top:10px}
+.gsh .gbtns .btn{width:100%;flex:none;height:54px}
+.gsh .demo{margin:14px 0 0;text-align:center}
+@keyframes gslide{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 </style>
 
 <header id="top"></header>
@@ -1298,10 +1309,10 @@ const post=body=>fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plai
 document.addEventListener('click',e=>{if(e.target.closest('#open-settings'))openGate();});
 
 function openGate(){
-  $('gate').innerHTML='<div class="gbox" role="dialog" aria-modal="true"><div class="gh"><i class="c1"></i><i class="c2"></i><div class="gi">'+ic('lock')+'</div><h2>ตั้งค่าระบบ</h2></div><div class="gb"><p class="sub">ใส่รหัสผ่านเพื่อเข้าสู่การตั้งค่า</p>'+
+  $('gate').innerHTML='<div class="gsh" role="dialog" aria-modal="true"><h2>ใส่รหัสผ่านเพื่อเข้าตั้งค่า</h2>'+
     '<div class="gpw"><input class="gin" id="g-code" type="password" placeholder="รหัสผ่าน" autocomplete="off"><button type="button" class="geye" id="g-eye" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="gmsg" id="g-msg" role="alert"></div>'+
-    '<div class="gbtns"><button type="button" class="btn" id="g-cancel">ยกเลิก</button><button type="button" class="btn pri" id="g-ok">เข้าสู่ระบบ</button></div>'+
-    (API_URL?'':'<p class="demo">โหมดตัวอย่าง: รหัสคือ 1234</p>')+'</div></div>';
+    '<div class="gbtns"><button type="button" class="btn pri" id="g-ok">เข้าตั้งค่า</button><button type="button" class="btn" id="g-cancel">ยกเลิก</button></div>'+
+    (API_URL?'':'<p class="demo">โหมดตัวอย่าง: รหัสคือ 1234</p>')+'</div>';
   $('gate').hidden=false;setTimeout(()=>$('g-code').focus(),50);
   $('g-eye').onclick=()=>{const c=$('g-code');c.type=c.type==='password'?'text':'password';c.focus();};
   $('g-cancel').onclick=()=>{$('gate').hidden=true;};
