@@ -611,6 +611,26 @@ html,body{margin:0!important;padding:0!important;width:100%}
 :root{--heroG:#2F7D5C}
 .hero{background:var(--heroG)!important}
 html{background-color:var(--heroG)!important}
+
+/* ===== แนวนอน/จอกว้าง: กล่องยาวอยู่กลาง เว้นซ้ายขวา ===== */
+@media (min-width:600px){
+  html{background-color:var(--heroG)!important;overflow-y:auto}
+  body{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;overflow:visible!important;background-color:var(--bg)!important}
+  .wrap,main.wrap,.hero .wrap,.bar .wrap,.sh-top .wrap{max-width:640px!important;margin-left:auto!important;margin-right:auto!important}
+  .page:has(.card.item){display:block!important}
+  .dock,.sh-dock{left:0!important;right:0!important;width:100%!important;transform:none!important}
+  .dock .in,.sh-dock .in{max-width:640px!important;margin:0 auto}
+  .hrow{right:max(16px,calc((100% - 640px)/2 + 16px))!important}
+  .dsum{display:block}
+}
+
+/* ===== กันสีเขียวรั่วด้านข้าง (ตัวแสดงผลบางแบบเว้นขอบหน้าเว็บ) ===== */
+.hero{overflow:visible!important;box-shadow:0 0 0 100vmax var(--heroG)!important;clip-path:inset(0 -100vmax)!important}
+
+/* ระบายสีครีมสองข้างตัวหน้า (ส่วนที่ตัวแสดงผลเว้นไว้): เงาแบบ spread + ตัดแนวตั้ง ไม่ทำให้หน้ากว้างขึ้น */
+body{box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax)!important}
+.dock,.sh-dock{box-shadow:0 2px 0 100vmax var(--bg),0 0 0 100vmax var(--nink)!important;clip-path:inset(0 -100vmax)!important}
+@media print{body,.dock,.sh-dock{box-shadow:none!important;clip-path:none!important}}
 </style>
 
 <header id="top"></header>
