@@ -649,6 +649,15 @@ body{box-shadow:0 0 0 100vmax var(--bg)!important;clip-path:inset(0 -100vmax)!im
 .gsh .gbtns .btn{width:100%;flex:none;height:54px}
 .gsh .demo{margin:14px 0 0;text-align:center}
 @keyframes gslide{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== ปุ่มกำลังโหลด ===== */
+button.busy{pointer-events:none;position:relative;opacity:.9}
+button.busy::after{content:"";position:absolute;right:18px;top:50%;width:18px;height:18px;margin-top:-9px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bspin .7s linear infinite}
+button.busy:not(.btn)::after{right:50%;margin-right:-9px}
+@keyframes bspin{to{transform:rotate(360deg)}}
+
+.ldh{display:flex;align-items:center;gap:8px;font-weight:600}
+.ldi{flex:none;width:16px;height:16px;border:3px solid var(--nink);border-right-color:transparent;border-radius:50%;animation:bspin .7s linear infinite}
 </style>
 
 <header id="top"></header>
@@ -835,6 +844,7 @@ function paintDock(){
   $('dockin').classList.toggle('solo',b.hidden);
   b.innerHTML=ic('left');
   n.disabled=state.saving||!ready;
+  n.classList.toggle('busy',(state.step===0&&!!state.loadingSetup)||!!state.saving);   // วงกลมหมุนบนปุ่มระหว่างโหลดข้อมูลสาขา/บันทึก
   if(state.step===0)n.innerHTML='<span>เริ่มกรอก Control-L</span>'+ic('right');
   else if(state.step===1)n.innerHTML='<span>'+(rrSteps().includes(2)?'ไปกรอก Control-H':'สรุปผล')+'</span>'+ic('right');
   else if(state.step===2)n.innerHTML='<span>สรุปผล</span>'+ic('right');
@@ -878,7 +888,7 @@ function viewInfo(){
     CFG.branches.map(b=>'<button type="button" class="br'+(state.branch===b?' on':'')+'" data-act="branch" data-b="'+b+'">'+b+'</button>').join('')+'</div>';
   let reagents;
   if(!hasB)reagents='<p class="hint" style="margin:12px 2px 0">เลือกสาขาก่อน ระบบจะดึง Lot/Exp ของสาขานั้นมาให้อัตโนมัติ</p>';
-  else if(state.loadingSetup)reagents='<p class="hint" style="margin:12px 2px 0">กำลังโหลดข้อมูล UC-Control ของสาขา'+esc(state.branch)+'...</p>';
+  else if(state.loadingSetup)reagents='<p class="hint ldh" style="margin:12px 2px 0"><i class="ldi"></i>กำลังโหลดข้อมูล UC-Control ของสาขา'+esc(state.branch)+'...</p>';
   else reagents='<div class="plabel" style="margin-top:16px">'+ic('flask')+'UC-Control และ Strip ของสาขา'+esc(state.branch)+'</div><div class="rg2">'+setupCard('re')+setupCard('strip')+'</div>'+
     '<p class="hint">ใช้ร่วมกันทุกเครื่องในสาขานี้ จนกว่าจะกดเปลี่ยน</p>';
   return '<section class="page pull">'+draftBanner()+'<div class="panel">'+picker+reagents+
@@ -1490,6 +1500,19 @@ document.addEventListener('pointerdown',e=>{
   s.style.cssText='left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px;width:'+d+'px;height:'+d+'px';
   t.appendChild(s);s.addEventListener('animationend',()=>s.remove());setTimeout(()=>s.remove(),900);
 },{passive:true});
+
+/* แสดงสถานะกำลังโหลดบนปุ่มที่เพิ่งกด: ครอบ fetch ทุกครั้ง (ล็อกปุ่ม + วงกลมหมุน) จนกว่าเซิร์ฟเวอร์จะตอบ */
+(function(){
+  let lastBtn=null,lastT=0;
+  document.addEventListener('click',e=>{const b=e.target.closest('button');if(b){lastBtn=b;lastT=Date.now();}},true);
+  const _f=window.fetch;
+  window.fetch=function(){
+    const b=(lastBtn&&Date.now()-lastT<1500&&document.body.contains(lastBtn)&&!lastBtn.classList.contains('br'))?lastBtn:null;
+    if(b)b.classList.add('busy');
+    const p=_f.apply(this,arguments),done=()=>{if(b)b.classList.remove('busy');};
+    p.then(done,done);return p;
+  };
+})();
 </script>
 
 </html>
