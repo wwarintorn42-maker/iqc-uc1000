@@ -844,7 +844,7 @@ function paintDock(){
   $('dockin').classList.toggle('solo',b.hidden);
   b.innerHTML=ic('left');
   n.disabled=state.saving||!ready;
-  n.classList.toggle('busy',(state.step===0&&!!state.loadingSetup)||!!state.saving);   // วงกลมหมุนบนปุ่มระหว่างโหลดข้อมูลสาขา/บันทึก
+  n.classList.toggle('busy',!!state.saving);   // วงกลมหมุนบนปุ่มระหว่างโหลดข้อมูลสาขา/บันทึก
   if(state.step===0)n.innerHTML='<span>เริ่มกรอก Control-L</span>'+ic('right');
   else if(state.step===1)n.innerHTML='<span>'+(rrSteps().includes(2)?'ไปกรอก Control-H':'สรุปผล')+'</span>'+ic('right');
   else if(state.step===2)n.innerHTML='<span>สรุปผล</span>'+ic('right');
