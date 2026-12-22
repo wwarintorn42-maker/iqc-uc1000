@@ -664,6 +664,11 @@ button.busy:not(.btn)::after{right:50%;margin-right:-9px}
 .hlist{margin-top:12px;display:grid;gap:8px}
 .holrw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border:var(--nline);border-radius:16px;background:var(--card)}
 .holrw span{display:flex;flex-direction:column;min-width:0}.holrw small{color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}
+
+/* ช่องวันที่ในตั้งค่าวันหยุด: กัน iOS ขยายเกินกรอบ */
+#hol-from,#hol-to{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left;min-height:48px;line-height:46px;padding-top:0;padding-bottom:0}
+#hol-from::-webkit-date-and-time-value,#hol-to::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+.rg>label{min-width:0}
 </style>
 
 <header id="top"></header>
