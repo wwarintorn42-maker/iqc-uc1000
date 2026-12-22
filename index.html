@@ -658,6 +658,12 @@ button.busy:not(.btn)::after{right:50%;margin-right:-9px}
 
 .ldh{display:flex;align-items:center;gap:8px;font-weight:600}
 .ldi{flex:none;width:16px;height:16px;border:3px solid var(--nink);border-right-color:transparent;border-radius:50%;animation:bspin .7s linear infinite}
+
+/* ---------- วันหยุด ---------- */
+.holn{margin:12px 0 0;padding:10px 14px;border:var(--nline);border-radius:16px;background:var(--lav);color:var(--nink);box-shadow:0 3px 0 var(--nink)}
+.hlist{margin-top:12px;display:grid;gap:8px}
+.holrw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border:var(--nline);border-radius:16px;background:var(--card)}
+.holrw span{display:flex;flex-direction:column;min-width:0}.holrw small{color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}
 </style>
 
 <header id="top"></header>
@@ -738,6 +744,8 @@ state.setup={lot:'',exp:'',slot:'',sexp:''};
 state.editRe=true;state.editStrip=true;state.loadingSetup=false;
 try{state.branch=localStorage.getItem('qcBranch')||'';}catch(e){}
 if(!CFG.branches.includes(state.branch))state.branch='';
+let HOL=[];                                   // วันหยุดที่ตั้งไว้ [{d,b:[],n}] (b ว่าง = ทุกสาขา)
+const holOf=(d,b)=>HOL.find(h=>h.d===d&&(!h.b||!h.b.length||h.b.includes(b)))||null;
 const apiGet=a=>fetch(API_URL+(API_URL.indexOf('?')>=0?'&':'?')+'action='+a).then(r=>r.json());
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
 function expInfo(exp){
@@ -886,12 +894,14 @@ function viewInfo(){
   const i=state.info,hasB=!!state.branch;
   const picker='<div class="plabel">'+ic('pin')+'สาขาที่บันทึก</div><div class="branches" role="group" aria-label="สาขา">'+
     CFG.branches.map(b=>'<button type="button" class="br'+(state.branch===b?' on':'')+'" data-act="branch" data-b="'+b+'">'+b+'</button>').join('')+'</div>';
+  const hh=hasB?holOf(i.date,state.branch):null;
+  const holN='<div id="holn">'+(hh?'<div class="infonote holn">'+ic('info')+'<span>วันที่นี้เป็นวันหยุดของสาขา'+esc(state.branch)+(hh.n?' ('+esc(hh.n)+')':'')+' · ถ้ามีการตรวจก็กรอกได้ตามปกติ</span></div>':'')+'</div>';
   let reagents;
   if(!hasB)reagents='<p class="hint" style="margin:12px 2px 0">เลือกสาขาก่อน ระบบจะดึง Lot/Exp ของสาขานั้นมาให้อัตโนมัติ</p>';
   else if(state.loadingSetup)reagents='<p class="hint ldh" style="margin:12px 2px 0"><i class="ldi"></i>กำลังโหลดข้อมูล UC-Control ของสาขา'+esc(state.branch)+'...</p>';
   else reagents='<div class="plabel" style="margin-top:16px">'+ic('flask')+'UC-Control และ Strip ของสาขา'+esc(state.branch)+'</div><div class="rg2">'+setupCard('re')+setupCard('strip')+'</div>'+
     '<p class="hint">ใช้ร่วมกันทุกเครื่องในสาขานี้ จนกว่าจะกดเปลี่ยน</p>';
-  return '<section class="page pull">'+draftBanner()+'<div class="panel">'+picker+reagents+
+  return '<section class="page pull">'+draftBanner()+'<div class="panel">'+picker+holN+reagents+
     '<div class="plabel" style="margin-top:16px">'+ic('cal')+'วันที่และผู้บันทึก</div><div class="g2">'+
     '<label class="tile"><small>'+ic('cal')+'วันที่</small><b id="v-date">'+thDate(i.date)+'</b><input id="f-date" type="date" value="'+i.date+'" aria-label="วันที่"></label>'+
     '<label class="tile"><small>'+ic('clock')+'เวลา</small><b id="v-time">'+thTime(i.time)+'</b><input id="f-time" type="time" value="'+i.time+'" aria-label="เวลา"></label>'+
@@ -1105,7 +1115,7 @@ $('view').addEventListener('change',e=>{
 });
 $('view').addEventListener('input',e=>{
   const t=e.target;
-  if(t.id==='f-date'){state.info.date=t.value;$('v-date').textContent=thDate(t.value);}
+  if(t.id==='f-date'){state.info.date=t.value;$('v-date').textContent=thDate(t.value);const hn=$('holn');if(hn){const h2=state.branch?holOf(t.value,state.branch):null;hn.innerHTML=h2?'<div class="infonote holn">'+ic('info')+'<span>วันที่นี้เป็นวันหยุดของสาขา'+esc(state.branch)+(h2.n?' ('+esc(h2.n)+')':'')+' · ถ้ามีการตรวจก็กรอกได้ตามปกติ</span></div>':'';}}
   else if(t.id==='f-time'){state.info.time=t.value;$('v-time').textContent=thTime(t.value);}
   else if(t.id==='f-name')state.info.name=t.value;
   else if(t.id==='f-lot')state.setup.lot=t.value;
@@ -1368,6 +1378,45 @@ function fxEditor(c){
     '<button type="button" class="addbtn" data-sact="add-fa">'+ic('plus')+'เพิ่มการแก้ไข</button>'+
     '<div class="infonote" style="margin-top:10px">'+ic('info')+'<span>"Others (โปรดระบุ)" อยู่ท้ายสุดเสมอ · ถ้าเปลี่ยนชื่อ ข้อมูลเก่าในชีตจะยังใช้ชื่อเดิม และสถิติDashboardจะแยกเป็นอีกรายการ</span></div>';
 }
+/* ---------- วันหยุด (บันทึกทันทีที่กดเพิ่ม/ลบ ไม่ต้องรอปุ่มบันทึกการตั้งค่า) ---------- */
+const HF={from:'',to:'',note:'',off:new Set()};           // off = สาขาที่ "ไม่ติ๊ก"
+const thD=d=>{const p=d.split('-');return (+p[2])+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+p[1]-1]+' '+(+p[0]+543-2500);};
+function holEditor(){
+  const c=WC.cfg;
+  const bs=c.branches.filter(Boolean).map((b,i)=>'<button type="button" class="br'+(HF.off.has(b)?'':' on')+'" data-sact="hol-b:'+i+'" aria-pressed="'+(!HF.off.has(b))+'">'+esc(b)+'</button>').join('');
+  const list=HOL.filter(h=>h.d>=todayISO().slice(0,7)+'-01').map(h=>'<div class="holrw"><span><b>'+thD(h.d)+'</b><small>'+(h.b&&h.b.length?esc(h.b.join(', ')):'ทุกสาขา')+(h.n?' · '+esc(h.n):'')+'</small></span><button type="button" class="iconbtn" data-sact="hol-del:'+h.d+'" aria-label="ลบวันหยุด">'+ic('trash')+'</button></div>').join('');
+  return '<div class="rg" style="grid-template-columns:1fr"><label>ตั้งแต่วันที่<input class="sin" type="date" id="hol-from" value="'+HF.from+'"></label><label>ถึงวันที่ (ว่าง = วันเดียว)<input class="sin" type="date" id="hol-to" value="'+HF.to+'"></label></div>'+
+    '<div class="plabel" style="margin-top:12px">สาขาที่หยุด</div><div class="branches">'+bs+'</div>'+
+    '<label class="lab" style="margin-top:10px">หมายเหตุ (ไม่บังคับ)<input class="sin" id="hol-note" maxlength="60" placeholder="เช่น วันปีใหม่" value="'+esc(HF.note)+'"></label>'+
+    '<button type="button" class="addbtn" data-sact="hol-add">'+ic('plus')+'เพิ่มวันหยุด</button>'+
+    '<div class="hlist">'+(list||'<p class="hint" style="margin:12px 2px 0">ยังไม่มีวันหยุดที่ตั้งไว้ในเดือนนี้เป็นต้นไป</p>')+'</div>';
+}
+async function holCall(body){
+  if(!API_URL){                                            // โหมดร่าง: จำลองในเครื่อง
+    if(body.action==='hol_add'){body.dates.forEach(d=>{const ex=HOL.find(h=>h.d===d);if(ex){ex.b=body.branches;if(body.note)ex.n=body.note;}else HOL.push({d,b:body.branches,n:body.note||''});});}
+    else HOL=HOL.filter(h=>h.d!==body.date);
+    HOL.sort((a,b)=>a.d<b.d?-1:1);return;
+  }
+  const j=await post(Object.assign({code:ADMIN_CODE},body));
+  if(!j.ok)throw new Error(j.error||'บันทึกไม่สำเร็จ');
+  HOL=j.data.holidays||[];
+}
+async function holAdd(){
+  const f=HF.from,t=HF.to||HF.from;
+  if(!f)return toast('เลือกวันที่ก่อน');
+  if(t<f)return toast('วันที่สิ้นสุดต้องไม่ก่อนวันเริ่ม');
+  const dates=[];for(let d=new Date(f+'T00:00:00');;d.setDate(d.getDate()+1)){const k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());if(k>t)break;dates.push(k);if(dates.length>62)return toast('เลือกได้ไม่เกิน 62 วันต่อครั้ง');}
+  const all=WC.cfg.branches.filter(Boolean),on=all.filter(b=>!HF.off.has(b));
+  if(!on.length)return toast('เลือกสาขาอย่างน้อย 1 สาขา');
+  try{
+    await holCall({action:'hol_add',dates,branches:on.length===all.length?[]:on,note:HF.note.trim()});
+    HF.from=HF.to=HF.note='';rerenderSettings();render();toast('ตั้งวันหยุด '+dates.length+' วันแล้ว');
+  }catch(err){toast('ไม่สำเร็จ: '+(err&&err.message||'ลองใหม่'));}
+}
+async function holDel(d){
+  try{await holCall({action:'hol_del',date:d});rerenderSettings();render();toast('ยกเลิกวันหยุดแล้ว');}
+  catch(err){toast('ไม่สำเร็จ: '+(err&&err.message||'ลองใหม่'));}
+}
 function showSettings(){
   const c=WC.cfg;
   const sec=(id,title,sub,body)=>'<details class="sec" data-sec="'+id+'"'+(openSec[id]?' open':'')+'><summary><span><b>'+title+'</b><small>'+sub+'</small></span></summary><div class="secb">'+body+'</div></details>';
@@ -1381,6 +1430,7 @@ function showSettings(){
     sec('nm','ผู้บันทึก','รายชื่อให้เลือกที่หน้ากรอก (กันสะกดชื่อไม่ตรงกัน)','<label class="tgl"><span>ให้เลือกชื่อจากรายชื่อ</span><input type="checkbox" id="cfg-mode"'+(c.nameMode?' checked':'')+'></label>'+listRows(c.names,'n')+'<button type="button" class="addbtn" data-sact="add-n">'+ic('plus')+'เพิ่มชื่อ</button>')+
     sec('ex','เตือน UC-Control ใกล้หมดอายุ','เตือนเมื่อ Exp เหลือไม่เกินกี่วัน','<div class="stepper"><button type="button" class="iconbtn" data-sact="days-m" aria-label="ลด">−</button><input class="sin" id="cfg-days" type="number" inputmode="numeric" min="1" max="365" value="'+c.expDays+'"><span>วัน</span><button type="button" class="iconbtn" data-sact="days-p" aria-label="เพิ่ม">+</button></div>')+
     sec('al','การเตือนบนDashboard','ตั้งว่าเกิดอะไรแล้วให้ขึ้นการแจ้งเตือน',alEditor(c)+'<div class="infonote" style="margin-top:10px">'+ic('info')+'<span>กรอกซ้ำแล้วยังไม่ผ่าน จะเตือนเสมอ</span></div>')+
+    sec('hol','วันหยุด','วันที่ไม่ต้องทำ QC (นอกจากเสาร์-อาทิตย์) ไม่นับเป็นวันที่ขาดกรอก',holEditor())+
     sec('fx','สาเหตุและการแก้ไข','รายการที่ให้เลือกในหน้าฟอร์มแก้ไข',fxEditor(c))+
     sec('rp','ข้อความในรายงาน','หัวรายงานและช่องลงนาม','<label class="lab">ชื่อหน่วยงาน<input class="sin" id="cfg-org" value="'+esc(c.report.org)+'"></label>'+sg)+
     sec('pw','เปลี่ยนรหัสผ่าน','ใช้ร่วมกับDashboardและการตั้งค่า','<label class="lab">รหัสเดิม<input class="sin" id="pw-old" type="password" autocomplete="off"></label><label class="lab" style="margin-top:8px">รหัสใหม่<input class="sin" id="pw-new" type="password" autocomplete="off"></label><label class="lab" style="margin-top:8px">ยืนยันรหัสใหม่<input class="sin" id="pw-new2" type="password" autocomplete="off"></label><button type="button" class="addbtn" data-sact="pass" style="border-style:solid">เปลี่ยนรหัสผ่าน</button>')+
@@ -1408,6 +1458,9 @@ $('settings').addEventListener('click',e=>{
   else if(k==='del-fi'){c.fx.groups[+v].items.splice(+v2,1);rerenderSettings();}
   else if(k==='add-fa'){c.fx.acts.push('');rerenderSettings();}
   else if(k==='del-fa'){c.fx.acts.splice(+v,1);rerenderSettings();}
+  else if(k==='hol-b'){const b=c.branches.filter(Boolean)[+v];if(HF.off.has(b))HF.off.delete(b);else HF.off.add(b);rerenderSettings();}
+  else if(k==='hol-add')holAdd();
+  else if(k==='hol-del')holDel(v);
   else if(k==='save')saveSettings();
   else if(k==='pass')changePass();
 });
@@ -1421,6 +1474,9 @@ $('settings').addEventListener('input',e=>{
   else if(t.dataset.fg!==undefined)c.fx.groups[+t.dataset.fg].g=t.value;
   else if(t.dataset.fi!==undefined){const[gi,ii]=t.dataset.fi.split(':');c.fx.groups[+gi].items[+ii]=t.value;}
   else if(t.dataset.fa!==undefined)c.fx.acts[+t.dataset.fa]=t.value;
+  else if(t.id==='hol-from'){HF.from=t.value;if(HF.to&&HF.to<t.value){HF.to='';$('hol-to').value='';}}
+  else if(t.id==='hol-to')HF.to=t.value;
+  else if(t.id==='hol-note')HF.note=t.value;
   else if(t.id==='cfg-org')c.report.org=t.value;
   else if(t.id==='cfg-days')c.expDays=t.value;
   else if(t.id==='cfg-mode')c.nameMode=t.checked;
@@ -1468,7 +1524,7 @@ async function changePass(){
 /* ---------- โหลดค่าตั้งค่าสาธารณะ (โหมดจริง) ---------- */
 async function loadConfig(){
   if(!API_URL)return;
-  try{const j=await apiGet('config');if(j&&j.ok&&j.data){['branches','names','nameMode','expDays','fx'].forEach(k=>{if(j.data[k]!==undefined)CFG[k]=j.data[k];});if(!CFG.branches.includes(state.branch))state.branch='';}}catch(err){}
+  try{const j=await apiGet('config');if(j&&j.ok&&j.data){if(Array.isArray(j.data.holidays))HOL=j.data.holidays;['branches','names','nameMode','expDays','fx'].forEach(k=>{if(j.data[k]!==undefined)CFG[k]=j.data[k];});if(!CFG.branches.includes(state.branch))state.branch='';}}catch(err){}
 }
 
 /* ---------- โหลดเกณฑ์ผ่านจากแท็บ "เกณฑ์ผ่าน" ในชีต (โหมดจริง) ---------- */
